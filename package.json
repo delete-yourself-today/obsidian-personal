@@ -1,0 +1,13 @@
+{
+  "name": "personal-tools",
+  "private": true,
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "npm run check && node --env-file-if-exists=.env esbuild.config.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.1",
+    "obsidian": "1.14.4",
+    "typescript": "5.9.3"
+  }
+}
