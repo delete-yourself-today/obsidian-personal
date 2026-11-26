@@ -2,6 +2,14 @@
 
 A private Obsidian plugin built locally with TypeScript and esbuild. It starts with a command you can use to check the installation.
 
+## Paste links
+
+- **Ctrl/Cmd+V** turns a single HTTP or HTTPS URL into a Markdown link with the cursor inside the empty label. Personal Tools tries to fill the label with the page title for up to two seconds. Start typing at any time to supply your own label.
+- **Ctrl+Alt+V** or **Cmd+Option+V** inserts the link without a title lookup. You can change this shortcut under **Settings → Hotkeys**.
+- **Ctrl/Cmd+Shift+V** leaves the paste to Obsidian for a bare URL.
+
+When pasting over selected text, the selection becomes the link label. Title lookups omit query parameters and fragments. The link keeps the pasted destination.
+
 ## Build and sync
 
 Use Node.js 22 or later and run `npm ci`. With no vault configured, `npm run build` generates `dist/personal-tools`. Copy that folder into the vault's `.obsidian/plugins/` directory. In Obsidian, enable **Personal Tools** under **Settings → Community plugins**, then run **Personal Tools: Show ready notice** from the command palette.
