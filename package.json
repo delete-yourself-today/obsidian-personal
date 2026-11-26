@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "check": "tsc --noEmit",
-    "build": "npm run check && node --env-file-if-exists=.env esbuild.config.mjs"
+    "build": "npm run check && node esbuild.config.mjs",
+    "release": "node scripts/release.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.1",
