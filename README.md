@@ -8,7 +8,7 @@ A private Obsidian plugin built locally with TypeScript and esbuild. It starts w
 - **Ctrl+Alt+V** or **Cmd+Option+V** inserts the link without a title lookup. You can change this shortcut under **Settings → Hotkeys**.
 - **Ctrl/Cmd+Shift+V** leaves the paste to Obsidian for a bare URL.
 
-When pasting over selected text, the selection becomes the link label. Title lookups omit query parameters and fragments. The link keeps the pasted destination.
+When pasting over selected text, the selection becomes the link label. Title lookups omit query parameters and fragments, with one exception for the video ID on YouTube watch links. The link keeps the pasted destination.
 
 ## Build and sync
 

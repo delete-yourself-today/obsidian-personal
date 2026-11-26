@@ -1,6 +1,7 @@
 import { Notice, requestUrl, type Editor, type EditorPosition, type MarkdownFileInfo, type Plugin } from "obsidian";
 
 const TITLE_TIMEOUT_MS = 2000;
+const YOUTUBE_HOSTS = new Set(["youtube.com", "www.youtube.com", "m.youtube.com"]);
 
 function parseUrl(text: string): { original: string; url: URL } | null {
   const original = text.trim();
@@ -15,6 +16,24 @@ function parseUrl(text: string): { original: string; url: URL } | null {
 
 function escapeLabel(text: string): string {
   return text.replace(/\s+/g, " ").trim().replace(/[!\[\]\\*`_~<&$|]/g, "\\$&");
+}
+
+function cleanTitle(title: string, url: URL): string {
+  title = title.trim();
+  if (YOUTUBE_HOSTS.has(url.hostname) || url.hostname === "youtu.be") {
+    return title.replace(/\s+-\s+YouTube$/, "");
+  }
+  if (url.hostname === "github.com" || url.hostname === "www.github.com") {
+    const repository = /^\/([\w.-]+\/[\w.-]+)\/?$/.exec(url.pathname)?.[1];
+    const trimmed = title.replace(/\s+·\s+GitHub$/, "");
+    if (repository) {
+      const prefix = `github - ${repository.toLowerCase()}`;
+      const normalized = trimmed.toLowerCase();
+      if (normalized === prefix || normalized.startsWith(prefix + ":")) return repository;
+    }
+    return trimmed;
+  }
+  return title;
 }
 
 function samePosition(a: EditorPosition, b: EditorPosition): boolean {
@@ -52,8 +71,12 @@ function isPlainTextContext(editor: Editor): boolean {
 
 async function fetchTitle(url: URL): Promise<string> {
   if (url.username || url.password) return "";
+  const videoId = YOUTUBE_HOSTS.has(url.hostname) && url.pathname === "/watch"
+    ? url.searchParams.get("v")
+    : null;
   url.search = "";
   url.hash = "";
+  if (videoId && /^[\w-]{11}$/.test(videoId)) url.searchParams.set("v", videoId);
   const response = await requestUrl({ url: url.href, headers: { Accept: "text/html, application/xhtml+xml" } });
   const contentType = Object.entries(response.headers).find(([key]) => key.toLowerCase() === "content-type")?.[1];
   if (contentType && !/^(?:text\/html|application\/xhtml\+xml)(?:\s*;|$)/i.test(contentType)) return "";
@@ -117,7 +140,7 @@ export function registerLinkPaste(plugin: Plugin): void {
     void fetchTitle(link.url).then((title) => {
       if (pending !== attempt) return;
       cancelTitle();
-      const escaped = escapeLabel(title);
+      const escaped = escapeLabel(cleanTitle(title, link.url));
       if (!escaped || info.file !== file || !editor.hasFocus()
         || !samePosition(editor.getCursor("from"), labelPosition)
         || !samePosition(editor.getCursor("to"), labelPosition)
